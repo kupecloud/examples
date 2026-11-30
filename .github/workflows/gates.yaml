@@ -1,0 +1,87 @@
+name: Gates
+
+# One gate job: `pre-commit run`, the same hooks an engineer runs locally, on
+# one runner with one checkout and one set of tool installs
+# (kupecloud/github-workflows#14). It is the public-repo copy of
+# github-workflows' pre-commit-gates.yaml, trimmed to the tools this repo's
+# hooks need, as in kupecloud/hello-kupe: github-workflows is private, so a
+# public repo cannot call it.
+#
+# Always GitHub-hosted: this repo is public and fork PRs run untrusted code,
+# so it must never use the kupe-* runners.
+
+on:
+  workflow_call:
+    inputs:
+      pre-commit-args:
+        description: >-
+          Arguments passed to `pre-commit run`, as shell words. The value is
+          eval'd: write it as a literal in the caller and never interpolate
+          event data (`github.event.*`, `github.head_ref`, a PR title or
+          branch name) into it.
+        required: false
+        default: "--all-files --show-diff-on-failure"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    name: gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        id: python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7
+        with:
+          python-version: "3.13"
+
+      # The actionlint and check-gitops hooks run their tools with `go run`
+      # at pinned versions.
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
+        with:
+          go-version: "1.26.11"
+          cache: false
+
+      - name: Cache pre-commit environments
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/pre-commit
+          # Hook environments are virtualenvs bound to this exact interpreter.
+          key: pre-commit-${{ runner.os }}-py${{ steps.python.outputs.python-version }}-${{ hashFiles('.pre-commit-config.yaml') }}
+
+      - name: Install pre-commit
+        run: python -m pip install "pre-commit==4.2.0"
+
+      - name: Run pre-commit
+        id: pre-commit
+        env:
+          PRE_COMMIT_ARGS: ${{ inputs.pre-commit-args }}
+          PRE_COMMIT_COLOR: always
+        run: |
+          set -euo pipefail
+          # pre-commit-args is shell words, parsed with eval: callers must pass
+          # a literal, never event data.
+          eval "args=($PRE_COMMIT_ARGS)"
+          pre-commit run "${args[@]}"
+
+      - name: pre-commit summary
+        if: always()
+        env:
+          OUTCOME: ${{ steps.pre-commit.outcome }}
+        run: |
+          set -euo pipefail
+          {
+            echo "### pre-commit gates"
+            case "$OUTCOME" in
+              success) echo "All hooks passed." ;;
+              skipped) echo "pre-commit did not run: an earlier step failed." ;;
+              *) echo "pre-commit failed. Review the job log for the failing hook." ;;
+            esac
+          } >> "$GITHUB_STEP_SUMMARY"
