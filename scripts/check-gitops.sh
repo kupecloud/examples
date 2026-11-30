@@ -4,7 +4,7 @@
 # Application against the Kubernetes, Argo CD and Gateway API schemas.
 set -euo pipefail
 
-KUSTOMIZE="go run sigs.k8s.io/kustomize/kustomize/v5@v5.8.3"
+KUSTOMIZE="go run sigs.k8s.io/kustomize/kustomize/v5@v5.8.2"
 YQ="go run github.com/mikefarah/yq/v4@v4.52.5"
 KUBECONFORM="go run github.com/yannh/kubeconform/cmd/kubeconform@v0.8.0"
 # CRD schemas, pinned to one commit of datreeio/CRDs-catalog.
