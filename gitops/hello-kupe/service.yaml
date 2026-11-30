@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: hello-kupe
+spec:
+  selector:
+    app: hello-kupe
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

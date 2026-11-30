@@ -1,0 +1,33 @@
+# Replace <tenant>, <cluster> and <argocd-cluster-name>, then apply this file
+# to your cluster's argocd namespace. To change what runs, change the files
+# next to this one in Git.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: hello-kupe
+  namespace: argocd
+spec:
+  project: <tenant>
+  source:
+    repoURL: https://github.com/kupecloud/examples.git
+    targetRevision: main
+    path: gitops/hello-kupe
+    kustomize:
+      patches:
+        - target:
+            kind: HTTPRoute
+            name: hello-kupe
+          patch: |
+            - op: replace
+              path: /spec/hostnames/0
+              value: hello-kupe.<cluster>.<tenant>.clusters.kupe.cloud
+  destination:
+    # Copy the NAME from Argo CD: Settings, Clusters.
+    name: <argocd-cluster-name>
+    namespace: hello-kupe
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
