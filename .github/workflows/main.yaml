@@ -1,0 +1,22 @@
+name: Main
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # The same gates the PR ran, on every commit that reaches main.
+  gates:
+    name: Gates
+    uses: ./.github/workflows/gates.yaml
+    with:
+      pre-commit-args: --all-files --show-diff-on-failure --hook-stage manual
