@@ -65,6 +65,19 @@ for app in "$root"/gitops/*/application.yaml; do
   validate "$overlay/rendered.yaml"
 
   $YQ -o=json -I=0 eval-all '.' "$overlay/rendered.yaml" > "$overlay/rendered.json"
+  problems="$(jq -r '
+    select(.kind == "HTTPRoute") | .metadata.name as $route |
+    .spec.hostnames[]? |
+    select((endswith("--example--example-tenant.kupe.run") | not) or
+      contains("*") or contains("clusters.kupe.cloud")) |
+    "HTTPRoute \($route): invalid hostname \(.)"
+  ' "$overlay/rendered.json")"
+  if [ -n "$problems" ]; then
+    echo "::error file=$dir::$name has invalid HTTPRoute hostnames:" >&2
+    echo "$problems" >&2
+    exit 1
+  fi
+
   problems="$(jq -r -f "$root/scripts/pod-policy.jq" "$overlay/rendered.json")"
   if [ -n "$problems" ]; then
     echo "::error file=$dir::$name breaks a cluster policy:" >&2

@@ -31,6 +31,10 @@ applies them and keeps the cluster in step with every commit.
    Your cluster's **Endpoint** in the console reads
    `https://<cluster>.<tenant>.clusters.kupe.cloud`.
 
+   The game's address uses a single DNS label before `.kupe.run`, so the cluster
+   and tenant names can total at most 49 of its 63 characters because
+   `hello-kupe--` and the second `--` take 14.
+
 2. Apply it to your cluster:
 
    ```bash
@@ -41,7 +45,7 @@ applies them and keeps the cluster in step with every commit.
    turns **Synced** and **Healthy**. Then open the game:
 
    ```text
-   https://hello-kupe.<cluster>.<tenant>.clusters.kupe.cloud
+   https://hello-kupe--<cluster>--<tenant>.kupe.run
    ```
 
 `kubectl get application -n argocd` shows no status on a Kupe cluster. Look in

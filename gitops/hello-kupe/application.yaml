@@ -20,7 +20,7 @@ spec:
           patch: |
             - op: replace
               path: /spec/hostnames/0
-              value: hello-kupe.<cluster>.<tenant>.clusters.kupe.cloud
+              value: hello-kupe--<cluster>--<tenant>.kupe.run
   destination:
     # Copy the NAME from Argo CD: Settings, Clusters.
     name: <argocd-cluster-name>
