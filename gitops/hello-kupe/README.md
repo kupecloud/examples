@@ -31,9 +31,9 @@ applies them and keeps the cluster in step with every commit.
    Your cluster's **Endpoint** in the console reads
    `https://<cluster>.<tenant>.clusters.kupe.cloud`.
 
-   The game's address uses a single DNS label before `.kupe.run`, so the cluster
-   and tenant names can total at most 49 of its 63 characters because
-   `hello-kupe--` and the second `--` take 14.
+   The part of the address before `.kupe.run` is one DNS label of at most 63
+   characters. `hello-kupe--` and `--` use 14 of them, so your cluster and
+   tenant names together can be at most 49 characters.
 
 2. Apply it to your cluster:
 
