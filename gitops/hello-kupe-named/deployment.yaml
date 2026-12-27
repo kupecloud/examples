@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hello-kupe
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hello-kupe
+  template:
+    metadata:
+      labels:
+        app: hello-kupe
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: hello-kupe
+          image: ghcr.io/kupecloud/hello-kupe:1.9.7@sha256:7a2df3040ca674521a90f1edbcf860c2343a11a42f8945376e880e557d991741
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]

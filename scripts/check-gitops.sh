@@ -11,6 +11,8 @@ KUBECONFORM="go run github.com/yannh/kubeconform/cmd/kubeconform@v0.8.0"
 CRD_SCHEMAS="https://raw.githubusercontent.com/datreeio/CRDs-catalog/784ec895547a36e548e6810b41f27baade3a0890/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json"
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
+jq -n -L "$root/scripts" -f "$root/scripts/test-route-hostnames.jq"
+
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
@@ -31,6 +33,7 @@ for app in "$root"/gitops/*/application.yaml; do
   mkdir -p "$work/$name"
   sed -e 's/<tenant>/example-tenant/g' \
     -e 's/<cluster>/example/g' \
+    -e 's/<name>/myshop/g' \
     -e 's/<argocd-cluster-name>/example-tenant--example-abc123/g' \
     "$app" > "$work/$name/application.yaml"
   if grep -n '<[a-z-]*>' "$work/$name/application.yaml"; then
@@ -65,12 +68,9 @@ for app in "$root"/gitops/*/application.yaml; do
   validate "$overlay/rendered.yaml"
 
   $YQ -o=json -I=0 eval-all '.' "$overlay/rendered.yaml" > "$overlay/rendered.json"
-  problems="$(jq -r '
-    select(.kind == "HTTPRoute") | .metadata.name as $route |
-    .spec.hostnames[]? |
-    select((endswith("--example--example-tenant.kupe.run") | not) or
-      contains("*") or contains("clusters.kupe.cloud")) |
-    "HTTPRoute \($route): invalid hostname \(.)"
+  problems="$(jq -r -L "$root/scripts" '
+    include "route-hostnames";
+    invalid_route_hostnames
   ' "$overlay/rendered.json")"
   if [ -n "$problems" ]; then
     echo "::error file=$dir::$name has invalid HTTPRoute hostnames:" >&2
