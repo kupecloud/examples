@@ -7,6 +7,7 @@ its README lists.
 | Example | What it shows |
 | --- | --- |
 | [`gitops/hello-kupe`](gitops/hello-kupe/) | Deploy the hello-kupe game from Git with managed Argo CD, and change it with a commit |
+| [`gitops/hello-kupe-named`](gitops/hello-kupe-named/) | Deploy hello-kupe at a kupe.run name you claim |
 
 The [Kupe docs](https://docs.kupe.cloud) cover each step in full.
 
