@@ -7,7 +7,8 @@ set -euo pipefail
 KUSTOMIZE="go run sigs.k8s.io/kustomize/kustomize/v5@v5.8.2"
 YQ="go run github.com/mikefarah/yq/v4@v4.52.5"
 KUBECONFORM="go run github.com/yannh/kubeconform/cmd/kubeconform@v0.8.0"
-# CRD schemas, pinned to one commit of datreeio/CRDs-catalog.
+# CRD schemas, pinned to one commit of datreeio/CRDs-catalog. The catalogue has
+# no releases for Renovate to follow: move the commit by hand.
 CRD_SCHEMAS="https://raw.githubusercontent.com/datreeio/CRDs-catalog/784ec895547a36e548e6810b41f27baade3a0890/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json"
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
