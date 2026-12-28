@@ -57,7 +57,7 @@ jobs:
           key: pre-commit-${{ runner.os }}-py${{ steps.python.outputs.python-version }}-${{ hashFiles('.pre-commit-config.yaml') }}
 
       - name: Install pre-commit
-        run: python -m pip install "pre-commit==4.2.0"
+        run: python -m pip install "pre-commit==4.7.0"
 
       - name: Run pre-commit
         id: pre-commit
