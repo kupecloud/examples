@@ -19,7 +19,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: hello-kupe
-          image: ghcr.io/kupecloud/hello-kupe:v1.10.5@sha256:3ed5998a14775c2e04b3a2eec496d0f2a76f8c45f9a0d34f75cbc96b5aa05f22
+          image: ghcr.io/kupecloud/hello-kupe:v1.10.6@sha256:fcac89f722dfb7be7eead94645c8e041e0bdcf5bbe9656598bba787bf48320a8
           ports:
             - name: http
               containerPort: 8080
